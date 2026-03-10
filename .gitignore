@@ -6,3 +6,19 @@
 # Ignore shopify files created during app dev
 .shopify/*
 .shopify.lock
+web/config/line.local.yml
+
+# Build artifacts
+web/frontend/dist
+web/public/dist
+web/public/assets
+
+# Logs & temp
+web/log/*.log
+web/tmp
+dev_log.txt
+build_output*.txt
+
+# OS files
+.DS_Store
+

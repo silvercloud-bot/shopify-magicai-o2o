@@ -1,21 +1,19 @@
-# This file stores configurations for your Shopify app.
+# Learn more about configuring your app at https://shopify.dev/docs/apps/tools/cli/configuration
 
-scopes = "write_products"
+client_id = "d1c27a680bb98fd8427361ebe0d53684"
+name = "o2o design Signature POS"
+application_url = "https://o2o-design-signature-pos.fly.dev"
+embedded = true
+
+[build]
+automatically_update_urls_on_dev = true
 
 [webhooks]
-api_version = "2024-10"
-
-  [[webhooks.subscriptions]]
-  topics = [ "app/scopes_update" ]
-  uri = "/api/webhooks/app_scopes_update"
-
-  [[webhooks.subscriptions]]
-  uri = "/api/webhooks/app_uninstalled"
-  topics = [ "app/uninstalled" ]
+api_version = "2026-04"
 
   [[webhooks.subscriptions]]
   uri = "/api/webhooks/customers_data_request"
-  compliance_topics = [ "customers/data_request"]
+  compliance_topics = [ "customers/data_request" ]
 
   [[webhooks.subscriptions]]
   uri = "/api/webhooks/customers_redact"
@@ -24,3 +22,26 @@ api_version = "2024-10"
   [[webhooks.subscriptions]]
   uri = "/api/webhooks/shop_redact"
   compliance_topics = [ "shop/redact" ]
+
+  [[webhooks.subscriptions]]
+  topics = [ "app/uninstalled" ]
+  uri = "/api/webhooks/app_uninstalled"
+
+  [[webhooks.subscriptions]]
+  topics = [ "app/scopes_update" ]
+  uri = "/api/webhooks/app_scopes_update"
+
+  [[webhooks.subscriptions]]
+  topics = [ "orders/create" ]
+  uri = "/api/webhooks/orders_create"
+
+  [[webhooks.subscriptions]]
+  topics = [ "orders/fulfilled" ]
+  uri = "/api/webhooks/orders_fulfilled"
+
+[access_scopes]
+# Learn more at https://shopify.dev/docs/apps/tools/cli/configuration#access_scopes
+scopes = "read_customers,write_customers,write_orders,write_products"
+
+[auth]
+redirect_urls = [ "https://o2o-design-signature-pos.fly.dev/api/auth" ]

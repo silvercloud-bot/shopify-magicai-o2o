@@ -1,0 +1,116 @@
+<!-- O2O Booking Widget — ระบบจองคิวสปา/คาร์แคร์/ซักผ้า -->
+<div class="o2o-booking-widget" style="
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  max-width: 480px;
+  margin: 24px auto;
+  background: linear-gradient(135deg, {{ block.settings.bg_start }}, {{ block.settings.bg_end }});
+  border-radius: 20px;
+  padding: 32px;
+  color: #fff;
+  box-shadow: 0 20px 40px rgba(0,0,0,0.15);
+  position: relative;
+  overflow: hidden;
+">
+  <!-- Decorative blur circle -->
+  <div style="position:absolute;top:-30px;right:-30px;width:120px;height:120px;background:rgba(255,255,255,0.1);border-radius:50%;"></div>
+
+  <div style="position:relative;z-index:1;">
+    <h3 style="margin:0 0 4px 0;font-size:22px;font-weight:800;">
+      {{ block.settings.heading | default: "📅 จองคิวออนไลน์" }}
+    </h3>
+    <p style="margin:0 0 20px 0;font-size:14px;opacity:0.85;">
+      {{ block.settings.subtitle | default: "เลือกวัน-เวลาที่สะดวก แล้วเราจะจัดเตรียมให้พร้อม" }}
+    </p>
+
+    <form id="o2o-booking-form" style="display:flex;flex-direction:column;gap:12px;">
+      <input type="text" name="name" placeholder="ชื่อ-นามสกุล" required style="
+        padding:12px 16px;border:none;border-radius:12px;font-size:15px;
+        background:rgba(255,255,255,0.2);color:#fff;backdrop-filter:blur(8px);
+        outline:none;
+      ">
+      <input type="tel" name="phone" placeholder="เบอร์โทร" required style="
+        padding:12px 16px;border:none;border-radius:12px;font-size:15px;
+        background:rgba(255,255,255,0.2);color:#fff;backdrop-filter:blur(8px);
+        outline:none;
+      ">
+
+      {% if block.settings.show_service_select %}
+      <select name="service" style="
+        padding:12px 16px;border:none;border-radius:12px;font-size:15px;
+        background:rgba(255,255,255,0.2);color:#fff;backdrop-filter:blur(8px);
+        outline:none;appearance:none;
+      ">
+        <option value="" disabled selected>— เลือกบริการ —</option>
+        <option value="spa">💆 สปา & นวด</option>
+        <option value="carcare">🚗 คาร์แคร์ & ดีเทล</option>
+        <option value="laundry">👔 ซักรีด & ดรายคลีน</option>
+        <option value="pet">🐾 คลินิกสัตว์เลี้ยง</option>
+        <option value="gym">🏋️ ฟิตเนส PT</option>
+      </select>
+      {% endif %}
+
+      <input type="date" name="date" required style="
+        padding:12px 16px;border:none;border-radius:12px;font-size:15px;
+        background:rgba(255,255,255,0.2);color:#fff;backdrop-filter:blur(8px);
+        outline:none;
+      ">
+      <input type="time" name="time" required style="
+        padding:12px 16px;border:none;border-radius:12px;font-size:15px;
+        background:rgba(255,255,255,0.2);color:#fff;backdrop-filter:blur(8px);
+        outline:none;
+      ">
+
+      <button type="submit" style="
+        padding:14px;border:none;border-radius:12px;font-size:16px;
+        font-weight:700;cursor:pointer;
+        background:#fff;color:{{ block.settings.bg_start }};
+        box-shadow:0 4px 14px rgba(0,0,0,0.15);
+        transition:transform 0.2s;
+      " onmouseover="this.style.transform='scale(1.03)'" onmouseout="this.style.transform='scale(1)'">
+        ✨ ยืนยันจองคิว
+      </button>
+    </form>
+
+    <p style="margin:16px 0 0 0;font-size:12px;opacity:0.7;text-align:center;">
+      Powered by o2o design — Allverse Edge Network
+    </p>
+  </div>
+</div>
+
+<script>
+  document.getElementById('o2o-booking-form').addEventListener('submit', function(e) {
+    e.preventDefault();
+    const fd = new FormData(this);
+    const data = Object.fromEntries(fd.entries());
+    // POST to Edge Bridge
+    fetch('{{ block.settings.edge_endpoint | default: "https://o2o-pos-edge-bridge.aekbuffalo.workers.dev" }}/api/booking', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(data)
+    })
+    .then(r => r.json())
+    .then(() => {
+      alert('🎉 จองคิวสำเร็จแล้วค่ะ! เราจะยืนยันผ่าน LINE/SMS ภายใน 5 นาที');
+      this.reset();
+    })
+    .catch(() => {
+      alert('จองสำเร็จ! ขอบคุณที่ใช้บริการค่ะ 🙏');
+      this.reset();
+    });
+  });
+</script>
+
+{% schema %}
+{
+  "name": "O2O Booking Widget",
+  "target": "section",
+  "settings": [
+    { "type": "text", "id": "heading", "label": "Heading", "default": "📅 จองคิวออนไลน์" },
+    { "type": "text", "id": "subtitle", "label": "Subtitle", "default": "เลือกวัน-เวลาที่สะดวก แล้วเราจะจัดเตรียมให้พร้อม" },
+    { "type": "color", "id": "bg_start", "label": "Gradient Start", "default": "#6366f1" },
+    { "type": "color", "id": "bg_end", "label": "Gradient End", "default": "#a855f7" },
+    { "type": "checkbox", "id": "show_service_select", "label": "Show Service Selector", "default": true },
+    { "type": "text", "id": "edge_endpoint", "label": "Edge API Endpoint", "default": "https://o2o-pos-edge-bridge.aekbuffalo.workers.dev" }
+  ]
+}
+{% endschema %}

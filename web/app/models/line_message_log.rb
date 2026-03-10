@@ -1,0 +1,2 @@
+class LineMessageLog < ApplicationRecord
+end

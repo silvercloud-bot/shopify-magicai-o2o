@@ -1,0 +1,82 @@
+<!-- O2O LINE Chat Button — ปุ่มแชท LINE OA แบบลอยตัว -->
+{% if block.settings.line_id != blank %}
+<div id="o2o-line-chat-btn" style="
+  position: fixed;
+  bottom: {{ block.settings.bottom_offset | default: 24 }}px;
+  right: {{ block.settings.right_offset | default: 24 }}px;
+  z-index: 9999;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+">
+  <!-- Tooltip bubble -->
+  {% if block.settings.show_tooltip %}
+  <div id="o2o-line-tooltip" style="
+    background: #fff;
+    color: #333;
+    padding: 10px 16px;
+    border-radius: 12px;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.12);
+    font-size: 13px;
+    font-weight: 600;
+    white-space: nowrap;
+    animation: o2o-tooltip-pop 0.4s ease-out;
+    cursor: pointer;
+  " onclick="document.getElementById('o2o-line-tooltip').style.display='none'">
+    {{ block.settings.tooltip_text | default: "💬 แชทกับเราได้เลย!" }}
+    <span style="font-size:11px;opacity:0.5;margin-left:4px;">✕</span>
+  </div>
+  {% endif %}
+
+  <!-- Main LINE button -->
+  <a href="https://line.me/R/ti/p/{{ block.settings.line_id }}" target="_blank" rel="noopener" style="
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: {{ block.settings.button_size | default: 60 }}px;
+    height: {{ block.settings.button_size | default: 60 }}px;
+    background: {{ block.settings.button_color | default: '#06C755' }};
+    border-radius: 50%;
+    box-shadow: 0 6px 24px rgba(6, 199, 85, 0.4);
+    transition: transform 0.2s, box-shadow 0.2s;
+    text-decoration: none;
+    animation: o2o-line-bounce 2s infinite;
+  " onmouseover="this.style.transform='scale(1.1)';this.style.boxShadow='0 8px 32px rgba(6,199,85,0.5)'" onmouseout="this.style.transform='scale(1)';this.style.boxShadow='0 6px 24px rgba(6,199,85,0.4)'">
+    <!-- LINE icon SVG -->
+    <svg width="32" height="32" viewBox="0 0 24 24" fill="#fff">
+      <path d="M19.365 9.863c.349 0 .63.286.63.634 0 .35-.281.635-.63.635H17.61v1.33h1.756c.349 0 .63.284.63.634 0 .35-.281.635-.63.635H16.98a.633.633 0 01-.631-.635V8.592c0-.349.282-.634.63-.634h2.387c.349 0 .63.285.63.634 0 .35-.281.635-.63.635H17.61v1.27h1.756zM15.18 13.1a.627.627 0 01-.63.634.62.62 0 01-.519-.279l-2.449-3.339v2.984a.633.633 0 01-.631.634.633.633 0 01-.63-.634V8.592a.63.63 0 01.63-.634.62.62 0 01.519.279l2.449 3.339V8.592c0-.349.282-.634.63-.634.35 0 .631.285.631.634V13.1zm-5.59.634a.633.633 0 01-.631-.634V8.592c0-.349.282-.634.63-.634.349 0 .631.285.631.634V13.1a.633.633 0 01-.63.634zm-2.031 0H5.172a.633.633 0 01-.63-.634V8.592c0-.349.282-.634.63-.634.35 0 .631.285.631.634v3.874H7.56c.349 0 .63.284.63.634 0 .35-.281.635-.63.635zM24 10.314C24 4.943 18.615.572 12 .572S0 4.943 0 10.314c0 4.811 4.27 8.842 10.035 9.608.391.084.923.258 1.058.593.121.303.079.778.039 1.085l-.171 1.025c-.053.303-.242 1.186 1.039.647 1.281-.54 6.911-4.069 9.428-6.967C23.267 14.247 24 12.393 24 10.314"/>
+    </svg>
+  </a>
+</div>
+
+<style>
+  @keyframes o2o-line-bounce {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-6px); }
+  }
+  @keyframes o2o-tooltip-pop {
+    from { opacity: 0; transform: translateX(10px); }
+    to { opacity: 1; transform: translateX(0); }
+  }
+  /* ---- placeholder color fix for booking widget ---- */
+  .o2o-booking-widget input::placeholder,
+  .o2o-booking-widget select { color: rgba(255,255,255,0.6); }
+</style>
+{% endif %}
+
+{% schema %}
+{
+  "name": "O2O LINE Chat Button",
+  "target": "body",
+  "settings": [
+    { "type": "text", "id": "line_id", "label": "LINE OA ID (e.g. @yourshop)", "default": "@o2odesign" },
+    { "type": "color", "id": "button_color", "label": "Button Color", "default": "#06C755" },
+    { "type": "range", "id": "button_size", "label": "Button Size (px)", "min": 48, "max": 80, "step": 4, "default": 60 },
+    { "type": "range", "id": "bottom_offset", "label": "Bottom Offset (px)", "min": 8, "max": 80, "step": 4, "default": 24 },
+    { "type": "range", "id": "right_offset", "label": "Right Offset (px)", "min": 8, "max": 80, "step": 4, "default": 24 },
+    { "type": "checkbox", "id": "show_tooltip", "label": "Show Chat Tooltip", "default": true },
+    { "type": "text", "id": "tooltip_text", "label": "Tooltip Message", "default": "💬 แชทกับเราได้เลย!" }
+  ]
+}
+{% endschema %}

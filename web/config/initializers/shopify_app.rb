@@ -43,15 +43,11 @@ ShopifyApp.configure do |config|
 
   config.api_key = ENV.fetch("SHOPIFY_API_KEY", "").presence
   config.secret = ENV.fetch("SHOPIFY_API_SECRET", "").presence
+
   # Set `old_secret` to the old secret when rotating client credentials
   # https://shopify.dev/docs/apps/build/authentication-authorization/client-secrets/rotate-revoke-client-credentials
   config.old_secret = ""
   config.myshopify_domain = ENV.fetch("SHOP_CUSTOM_DOMAIN", "").presence if ENV.fetch("SHOP_CUSTOM_DOMAIN", "").present?
-
-  if defined? Rails::Server
-    raise("Missing SHOPIFY_API_KEY. See https://github.com/Shopify/shopify_app#requirements") unless config.api_key
-    raise("Missing SHOPIFY_API_SECRET. See https://github.com/Shopify/shopify_app#requirements") unless config.secret
-  end
 end
 
 Rails.application.config.after_initialize do
@@ -71,5 +67,10 @@ Rails.application.config.after_initialize do
       old_api_secret_key: ShopifyApp.configuration.old_secret,
       expiring_offline_access_tokens: true,
     )
+    begin
+      SegmentCountsSchedulerJob.set(wait_until: Time.zone.now.beginning_of_day + 5.minutes).perform_later
+    rescue => e
+      Rails.logger.warn "Failed to schedule SegmentCountsSchedulerJob: #{e.message}"
+    end
   end
 end

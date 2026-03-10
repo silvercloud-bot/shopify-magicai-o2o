@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>LIFF Profile</title>
+  <script src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
+</head>
+<body>
+  <div>
+    <h2>Profile+</h2>
+    <form id="f">
+      <input id="email" name="email" placeholder="Email" />
+      <input id="phone" name="phone" placeholder="Phone" />
+      <textarea id="prefs" name="preferences_json" placeholder="Preferences JSON"></textarea>
+      <button type="submit">Submit</button>
+    </form>
+    <div id="status"></div>
+  </div>
+  <script>
+    (async function() {
+      const liffId = "<%= ENV.fetch('LINE_LIFF_ID', '') %>";
+      await liff.init({ liffId });
+      if (!liff.isLoggedIn()) liff.login();
+      const profile = await liff.getProfile();
+      const shopify_domain = new URLSearchParams(location.search).get("shop");
+      const customer_id = new URLSearchParams(location.search).get("customer_id");
+      document.getElementById("f").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const body = {
+          line_user_id: profile.userId,
+          shopify_domain,
+          customer_id,
+          email: document.getElementById("email").value,
+          phone: document.getElementById("phone").value,
+          preferences_json: document.getElementById("prefs").value
+        };
+        const res = await fetch("/api/liff/submit", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+        const data = await res.json();
+        document.getElementById("status").innerText = JSON.stringify(data);
+      });
+    })();
+  </script>
+</body>
+</html>
